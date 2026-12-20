@@ -1,7 +1,7 @@
 /*
   Project: AnatoXR – 3D-Anatomy studyboard in VR and AR
   Authors: Maliha Haque (594623), Meschach Udeze (594363)
-  Course: Mixed Reality (WiSe 2026/27)
+  Course: Mixed Reality (Winter 2026/27)
 
   Re-exports A-Frame's global THREE so three-mesh-ui and our own modules
   share the exact same Three.js instance instead of loading a second copy.
