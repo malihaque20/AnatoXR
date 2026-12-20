@@ -1,61 +1,49 @@
-<!-- Autoren: Maliha Haque, Meschach Udeze -->
 <!DOCTYPE html>
-<html lang="de">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AnatoXR - Interaktives Anatomie-Lernboard</title>
+<!--
+  Project: AnatoXR – 3D-Anatomy studyboard in VR and AR
+  Authors: Maliha Haque (594623), Meschach Udeze (594363)
+  Course: Mixed Reality (Winter 2026/27)
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AnatoXR</title>
+    <script src="https://aframe.io/releases/1.8.0/aframe.min.js"></script>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./src/three-bridge.js",
+          "three-mesh-ui": "https://cdn.jsdelivr.net/npm/three-mesh-ui@6.5.4/build/three-mesh-ui.module.js"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <a-scene
+      renderer="antialias: true; alpha: true"
+      webxr="optionalFeatures: hit-test, local-floor"
+    >
+      <a-assets>
+        <a-asset-item id="brainModel" src="assets/brain.glb"></a-asset-item>
+      </a-assets>
 
-  <!-- A-Frame -->
-  <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
-  <!-- three-mesh-ui (globaler Build für einfaches Einbinden) -->
-  <script src="https://unpkg.com/three-mesh-ui@7.1.5/build/three-mesh-ui.min.js"></script>
+      <!-- VR backdrop sky (hidden automatically when entering AR) -->
+      <a-sky id="vrBackdrop" color="#141923"></a-sky>
+      <a-light type="ambient" intensity="0.7"></a-light>
+      <a-light type="directional" position="2 4 3" intensity="1.1"></a-light>
 
-  <!-- Projekt-Skripte -->
-  <script type="module" src="./src/brain-data.js"></script>
-  <script type="module" src="./src/ui-board.js"></script>
-  <script type="module" src="./src/anato-controller.js"></script>
-</head>
-<body>
-  <a-scene
-    renderer="antialias: true; colorManagement: true; alpha: true"
-    webxr="optionalFeatures: hit-test, local-floor, dom-overlay"
-    anato-controller
-  >
-    <!-- Ruhige Lernumgebung für VR; wird im AR-Modus ausgeblendet -->
-    <a-entity id="vr-environment">
-      <a-sky color="#18202c"></a-sky>
-      <a-grid position="0 0 0" color="#3b4c63" opacity="0.35"></a-grid>
-    </a-entity>
+      <!-- Root container so scale/position can adapt cleanly for VR vs AR -->
+      <a-entity id="anatoRoot" position="0 1.4 -1.5" anato-controller>
+        <a-entity id="brainEntity" gltf-model="#brainModel"></a-entity>
+      </a-entity>
 
-    <!-- Beleuchtung -->
-    <a-light type="ambient" intensity="0.85"></a-light>
-    <a-light type="directional" position="2 4 3" intensity="0.9"></a-light>
+      <!-- Laser / raycaster input for VR controllers & cursor -->
+      <a-entity laser-controls="hand: right" raycaster="objects: .raycastable"></a-entity>
+      <a-entity laser-controls="hand: left" raycaster="objects: .raycastable"></a-entity>
+      <a-entity cursor="rayOrigin: mouse" raycaster="objects: .raycastable"></a-entity>
+    </a-scene>
 
-    <!-- Kamera & Pointer/Controller für Raycasting -->
-    <a-entity id="rig" position="0 1.5 2.2">
-      <a-camera look-controls wasd-controls>
-        <a-cursor
-          id="ray-cursor"
-          raycaster="objects: .clickable; far: 15"
-          fuse="false"
-        ></a-cursor>
-      </a-camera>
-      <a-entity laser-controls="hand: right" raycaster="objects: .clickable; far: 15"></a-entity>
-      <a-entity laser-controls="hand: left" raycaster="objects: .clickable; far: 15"></a-entity>
-    </a-entity>
-
-    <!-- Container für das 3D-Gehirnmodell -->
-    <a-entity id="organ-root" position="-0.55 1.45 -1.2" scale="1 1 1">
-      <!-- Ersetze die URL durch dein eigenes .glb-Modell in assets/models/ -->
-      <!-- Solange noch kein Modell da ist, kannst du hier oder im Controller Platzhalter nutzen -->
-      <a-entity id="brain-model" gltf-model="./assets/models/brain.glb"></a-entity>
-      <!-- Container für ein-/ausblendbare 3D-Labels über den Teilen -->
-      <a-entity id="labels-root"></a-entity>
-    </a-entity>
-
-    <!-- Container für das räumliche UI-Board (Karteikarten, Steuerung, Info-Karte) -->
-    <a-entity id="ui-root" position="0.65 1.45 -1.2"></a-entity>
-  </a-scene>
-</body>
+    <script type="module" src="src/anato-controller.js"></script>
+  </body>
 </html>
