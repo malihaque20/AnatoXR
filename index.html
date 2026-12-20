@@ -1,0 +1,44 @@
+<!-- Projekt erstellt von Maliha Haque und Meshach Udeze -->
+<!DOCTYPE html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AnatoXR</title>
+    <script src="https://aframe.io/releases/1.8.0/aframe.min.js"></script>
+    <script type="importmap">
+      {
+        "imports": {
+          "three-mesh-ui": "https://cdn.jsdelivr.net/npm/three-mesh-ui@6.5.4/+esm"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <a-scene
+      renderer="antialias: true; alpha: true"
+      webxr="optionalFeatures: hit-test, local-floor"
+    >
+      <a-assets>
+        <a-asset-item id="brainModel" src="assets/brain.glb"></a-asset-item>
+      </a-assets>
+
+      <!-- VR backdrop sky (hidden automatically when entering AR) -->
+      <a-sky id="vrBackdrop" color="#141923"></a-sky>
+      <a-light type="ambient" intensity="0.7"></a-light>
+      <a-light type="directional" position="2 4 3" intensity="1.1"></a-light>
+
+      <!-- Root container so scale/position can adapt cleanly for VR vs AR -->
+      <a-entity id="anatoRoot" position="0 1.4 -1.5" anato-controller>
+        <a-entity id="brainEntity" gltf-model="#brainModel"></a-entity>
+      </a-entity>
+
+      <!-- Laser / raycaster input for VR controllers & cursor -->
+      <a-entity laser-controls="hand: right" raycaster="objects: .raycastable"></a-entity>
+      <a-entity laser-controls="hand: left" raycaster="objects: .raycastable"></a-entity>
+      <a-entity cursor="rayOrigin: mouse" raycaster="objects: .raycastable"></a-entity>
+    </a-scene>
+
+    <script type="module" src="src/anato-controller.js"></script>
+  </body>
+</html>
